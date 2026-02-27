@@ -11,6 +11,7 @@ Frontend application for {{PROJECT_NAME}}.
 - **Framework:** React
 - **Styling:** Tailwind CSS
 - **Build:** Vite
+- **Testing:** Vitest, Playwright
 
 ## Setup
 
@@ -27,11 +28,12 @@ npm run dev
 <!-- Replace with your actual commands -->
 
 ```bash
-npm run dev       # Development server
-npm run build     # Production build
-npm run check     # Type checking
-npm run lint      # Linting
-npm run test      # Tests
+npm run dev                # Development server (background task for agents)
+npm run build              # Production build
+npm run check              # Type checking
+npm run lint               # Linting
+npm run test               # Unit tests (Vitest)
+npx playwright test        # E2E tests (requires dev server running)
 ```
 
 ## Verification
@@ -39,10 +41,11 @@ npm run test      # Tests
 Before opening a PR, run from this directory:
 
 ```bash
-npm run build     # Build passes
-npm run check     # Type check passes
-npm run test      # Tests pass
-npm run lint      # No lint errors
+npm run build              # Build passes
+npm run check              # Type check passes
+npm run test               # Unit tests pass
+npm run lint               # No lint errors
+npx playwright test        # E2E tests pass (if E2E tests exist for changed areas)
 ```
 
 ## Conventions
@@ -186,3 +189,52 @@ export function StatsCard({ title, value, icon, trend }: StatsCardProps) {
 
 <!-- Add a "Where files go" table mapping file types to directories -->
 <!-- See docs/example-conventions.md for a complete real-world example -->
+
+<!-- Source: docs/conventions/testing-vitest.md, docs/conventions/testing-playwright.md -->
+
+### Testing
+
+#### TDD Workflow
+
+Practice TDD for business logic, data transformations, API handlers, and utilities:
+
+1. Write a failing test that describes the expected behavior
+2. Run it — confirm it fails for the right reason
+3. Write the minimum code to make it pass
+4. Refactor while keeping tests green
+
+TDD does not apply to: pure UI layout, config files, migrations, type definitions.
+
+#### Unit Tests (Vitest)
+
+- Test files: `*.test.ts` / `*.test.tsx`, colocated with source or in `__tests__/`
+- Mirror source file names: `user-queries.ts` → `user-queries.test.ts`
+- Use `describe`/`it` blocks. Name `it` blocks after expected behavior.
+- Mock at module boundaries (external services, APIs), not internal functions.
+- Always restore mocks in `afterEach`.
+
+What to test: business logic, data transforms, custom hooks, utilities, error paths.
+What NOT to test: framework internals, styling, trivial getters, third-party behavior.
+
+```ts
+describe("getUsers", () => {
+  it("returns only active users", async () => {
+    const supabase = createMockClient();
+    const result = await getUsers(supabase, { status: "active" });
+    expect(result).toHaveLength(2);
+  });
+});
+```
+
+#### E2E Tests (Playwright)
+
+- Test files: `e2e/*.spec.ts`
+- Use `data-testid` attributes for selectors (most stable).
+- Never use `waitForTimeout` — use Playwright's auto-waiting and auto-retrying matchers.
+- Use page object patterns for complex flows.
+
+When to use E2E vs unit: multi-page flows, auth flows, form submissions with server interaction → E2E. Everything else → unit.
+
+#### Dev Server for Testing
+
+The dev server (`npm run dev`) must be running for E2E tests. Agents should start it as a background task before running Playwright tests. Playwright config can also auto-start it via the `webServer` option.

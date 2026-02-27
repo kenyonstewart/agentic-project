@@ -17,8 +17,8 @@
 ## Working Directories
 
 - Git operations (branch, commit, push): from repo root
-- Web app: `cd apps/web`
-- Database/backend: `cd packages/supabase`
+- Web app: `cd apps/web` — dev server: `npm run dev` (run as background task)
+- Database/backend: `cd packages/supabase` — dev server: `npx supabase start` (check `npx supabase status` first)
 - Pipelines: `cd packages/pipelines`
 
 ## Coding Standards
@@ -90,7 +90,8 @@ Before opening a PR, always verify your work:
 
 - Build passes (e.g., `npm run build`)
 - Type check passes (e.g., `npx tsc --noEmit`)
-- Run any relevant tests
+- Unit tests pass: `npm run test` (web/supabase) or `python -m pytest` (pipelines)
+- E2E tests pass (if changed areas have E2E coverage): `npx playwright test`
 - Your changes actually address the acceptance criteria
 
 ## Safety Gates

@@ -89,6 +89,8 @@ A GitHub template repository that provides a complete AI-agent-driven developmen
     │   ├── css-tailwind.md             # CSS & Tailwind conventions
     │   ├── supabase.md                 # Supabase & database conventions
     │   ├── python.md                   # Python conventions
+    │   ├── testing-vitest.md           # Vitest unit/integration testing conventions
+    │   ├── testing-playwright.md       # Playwright E2E testing conventions
     │   ├── git.md                      # Git workflow conventions
     │   └── security.md                 # Security conventions
     ├── example-claude-md.md            # Reference: fully fleshed-out CLAUDE.md
@@ -237,6 +239,8 @@ Reusable coding standards organized by technology. These are the source-of-truth
 - `css-tailwind.md` — CSS and Tailwind utility conventions
 - `supabase.md` — Supabase client usage, database patterns, SQL migrations
 - `python.md` — Python style, typing, project structure
+- `testing-vitest.md` — Vitest unit/integration testing, TDD workflow
+- `testing-playwright.md` — Playwright E2E testing, page objects, selectors
 - `git.md` — Git workflow and commit conventions
 - `security.md` — Security rules across all modules
 

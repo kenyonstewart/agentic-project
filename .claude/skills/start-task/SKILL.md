@@ -35,8 +35,12 @@ Given a Linear ticket identifier (e.g., {{BRANCH_PREFIX}}-42):
    git checkout -b feature/{{BRANCH_PREFIX}}-{number}-{short-desc}
    ```
    Use `fix/` prefix for bug tickets, `chore/` for maintenance.
-7. Read CONVENTIONS.md to refresh on coding standards.
-8. Begin implementation based on the ticket description.
+7. **Start dev servers needed for your work area as background tasks:**
+   - Working in `apps/web/`? Start `npm run dev` as a background task (if not already running).
+   - Working in `packages/supabase/`? Run `npx supabase status` — if not running, start `npx supabase start`.
+   - Check if processes are already running before starting duplicates.
+8. Read CONVENTIONS.md and the relevant module README to refresh on coding standards.
+9. Begin implementation based on the ticket description.
 
 If the ticket description is too vague to implement:
 

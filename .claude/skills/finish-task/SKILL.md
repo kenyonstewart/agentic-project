@@ -9,7 +9,8 @@ description: Finalize current work, run verification, commit, push, and open a P
    <!-- Replace with your project's build/check commands -->
    - Run the build (e.g., `npm run build`)
    - Run type check (e.g., `npx tsc --noEmit`)
-   - Run any relevant tests
+   - Run unit tests: `npm run test` (web/supabase) or `python -m pytest` (pipelines)
+   - Run E2E tests if you changed areas with E2E coverage: `npx playwright test`
    - If anything fails, fix it before proceeding.
 
 2. **Stage and commit:**
@@ -83,7 +84,12 @@ description: Finalize current work, run verification, commit, push, and open a P
    Keep `session_history` to the last 10 entries (rolling window).
    If the task failed, set `status` to `"failed"` and add diagnostic info to `notes`.
 
-7. **Clean up for next task:**
+7. **Stop background dev servers** started during this task:
+   - Stop any `npm run dev` background tasks.
+   - Run `npx supabase stop` if you started Supabase for this task.
+   - This prevents resource leaks between tasks in queue mode.
+
+8. **Clean up for next task:**
    ```bash
    git checkout {{DEVELOP_BRANCH}} && git pull origin {{DEVELOP_BRANCH}}
    ```

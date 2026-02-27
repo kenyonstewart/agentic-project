@@ -115,10 +115,37 @@ def load_data(path: Path) -> pd.DataFrame:
 
 ### Testing
 
+#### TDD Workflow
+
+Practice TDD for data transformations, pipeline logic, validators, and utilities:
+
+1. Write a failing test that describes the expected behavior
+2. Run it — confirm it fails for the right reason
+3. Write the minimum code to make it pass
+4. Refactor while keeping tests green
+
+TDD does not apply to: config files, one-off scripts, CLI argument parsing.
+
+#### pytest Conventions
+
 - Use `pytest` as the test framework.
 - Test files mirror source structure: `src/loader.py` → `tests/test_loader.py`.
 - Use fixtures for shared setup. Prefer factory functions over complex fixtures.
 - Use `tmp_path` fixture for file operations in tests.
+- Use `pytest.raises` for expected exceptions with match patterns.
+- Mark slow tests with `@pytest.mark.slow` so they can be skipped during rapid iteration.
+
+```python
+def test_load_data_raises_on_missing_file(tmp_path: Path):
+    missing = tmp_path / "nonexistent.csv"
+    with pytest.raises(FileNotFoundError, match="not found"):
+        load_data(missing)
+
+def test_transform_normalizes_scores():
+    raw = [{"name": "A", "score": 80}, {"name": "B", "score": 60}]
+    result = transform(raw)
+    assert result[0]["normalized_score"] == 1.0
+```
 
 ### File Organization
 

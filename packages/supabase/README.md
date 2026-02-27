@@ -10,6 +10,7 @@ Database migrations, edge functions, and backend services for {{PROJECT_NAME}}.
 - **Database:** Supabase (PostgreSQL)
 - **Auth:** Supabase Auth
 - **Edge Functions:** Deno
+- **Testing:** Vitest
 
 ## Setup
 
@@ -26,11 +27,13 @@ npx supabase db reset
 <!-- Replace with your actual commands -->
 
 ```bash
-npx supabase start           # Start local Supabase
+npx supabase start           # Start local Supabase (background task for agents)
+npx supabase stop            # Stop local Supabase
 npx supabase db reset         # Reset database with migrations
 npx supabase db diff          # Generate migration from schema changes
 npx supabase functions serve  # Serve edge functions locally
 npx supabase gen types        # Generate TypeScript types from schema
+npm run test                  # Unit tests (Vitest)
 ```
 
 ## Migrations
@@ -48,6 +51,7 @@ Before opening a PR, run from this directory:
 ```bash
 npx supabase db reset         # Migrations apply cleanly
 npx tsc --noEmit              # TypeScript compiles (if applicable)
+npm run test                  # Unit tests pass
 ```
 
 ## Conventions
@@ -195,6 +199,47 @@ Rules:
 ```ts
 const { data, error } = await supabase.from("table").select();
 if (error) throw error;
+```
+
+<!-- Source: docs/conventions/testing-vitest.md -->
+
+### Testing
+
+#### TDD Workflow
+
+Practice TDD for edge function logic, query functions, and data validation:
+
+1. Write a failing test that describes the expected behavior
+2. Run it — confirm it fails for the right reason
+3. Write the minimum code to make it pass
+4. Refactor while keeping tests green
+
+TDD does not apply to: SQL migrations, RLS policies, config/setup files.
+
+#### Unit Tests (Vitest)
+
+- Test files: `*.test.ts`, colocated with source or in `__tests__/`
+- Test query functions by mocking the Supabase client.
+- Test edge function logic by extracting handlers and testing them in isolation.
+- Verify migration correctness by running `npx supabase db reset` (not unit tests).
+
+```ts
+describe("getItems", () => {
+  it("applies status filter when provided", async () => {
+    const supabase = createMockClient();
+    await getItems(supabase, { status: "active" });
+    expect(supabase.from).toHaveBeenCalledWith("items");
+  });
+});
+```
+
+#### Dev Server for Testing
+
+Supabase local dev (`npx supabase start`) must be running for integration tests and migration verification. Agents should check if it's already running before starting:
+
+```bash
+npx supabase status  # Check if already running
+npx supabase start   # Start if not running (runs in background)
 ```
 
 ### File Organization
