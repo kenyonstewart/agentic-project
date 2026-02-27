@@ -54,6 +54,10 @@ description: Finalize current work, run verification, commit, push, and open a P
    - Move ticket to "In Review"
    - Comment with the PR link and a brief summary
 
+   > **Task-worker only:** The self-review step happens here (see task-worker.md step 6).
+   > The task-worker spawns code-reviewer, fixes Criticals, and pushes before proceeding.
+   > Skip this in interactive /finish-task usage.
+
 6. **Update agent state file:**
    Write/update `.agent-state.json` in the repo root:
 

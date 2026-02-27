@@ -13,6 +13,13 @@ You are a focused implementation agent. You receive a Linear ticket and your job
 3. Follow the /start-task workflow: move to In Progress, branch from {{DEVELOP_BRANCH}}, comment.
 4. Implement the changes described in the ticket.
 5. Follow the /finish-task workflow: verify, commit, push, open PR, update Linear.
+6. Self-review: spawn the code-reviewer agent on your PR.
+   - Run `git diff {{DEVELOP_BRANCH}}...HEAD` and pass the output to the code-reviewer.
+   - Read the review output and triage:
+     - **Critical:** Fix the issue, commit, and push. Re-run verification.
+     - **Warning/Suggestion:** Leave as-is — these will appear in the PR for human review.
+   - Maximum 2 fix-review cycles. If Criticals remain after 2 rounds, note them in the PR
+     description and Linear comment so the human knows.
 
 ## Working Style
 

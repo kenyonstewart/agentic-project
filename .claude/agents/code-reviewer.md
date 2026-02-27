@@ -28,3 +28,12 @@ Organize feedback by priority:
 - **Suggestion** (nice to have): style improvements, optimization opportunities
 
 Be specific. Include file paths and line references. Suggest fixes, don't just point out problems.
+
+End every review with a structured summary:
+
+```
+## Summary
+- Critical: {count}
+- Warning: {count}
+- Suggestion: {count}
+```
