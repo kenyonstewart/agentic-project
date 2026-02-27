@@ -63,6 +63,8 @@ description: Finalize current work, run verification, commit, push, and open a P
 
    ```json
    {
+     "current_task": null,
+     "started_at": null,
      "last_completed": "{{BRANCH_PREFIX}}-42",
      "last_pr": 17,
      "timestamp": "2026-02-24T08:30:00Z",
@@ -84,6 +86,9 @@ description: Finalize current work, run verification, commit, push, and open a P
      ]
    }
    ```
+
+   Clear `current_task` and `started_at` (set both to `null`) on completion. This closes
+   the write-before-start / write-after-complete bracket that enables crash detection.
 
    Keep `session_history` to the last 10 entries (rolling window).
    If the task failed, set `status` to `"failed"` and add diagnostic info to `notes`.
