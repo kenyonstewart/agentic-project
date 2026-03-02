@@ -205,16 +205,27 @@ if (error) throw error;
 
 ### Testing
 
-#### TDD Workflow
+#### Testing Tiers
 
-Practice TDD for edge function logic, query functions, and data validation:
+| Change Type                                      | Testing Approach      | When                                                           |
+| ------------------------------------------------ | --------------------- | -------------------------------------------------------------- |
+| Edge function logic, query functions, validators | **Strict TDD**        | Always — write one failing test, make it pass, repeat          |
+| SQL migrations                                   | **Verification only** | Run `npx supabase db reset` — confirm migrations apply cleanly |
+| RLS policies                                     | **Integration test**  | Test with authenticated client against local Supabase          |
+| Config, type definitions, setup files            | **No tests needed**   | Skip — no behavioral logic to verify                           |
 
-1. Write a failing test that describes the expected behavior
-2. Run it — confirm it fails for the right reason
-3. Write the minimum code to make it pass
-4. Refactor while keeping tests green
+#### Strict TDD Protocol
 
-TDD does not apply to: SQL migrations, RLS policies, config/setup files.
+For edge function handlers, query functions, data validation, and utility logic:
+
+1. Write ONE failing test for the smallest next behavior.
+2. Run it. Confirm it fails and the failure message matches your intent.
+3. Write the minimum code to make that single test pass.
+4. Run all tests. Confirm everything is green.
+5. Refactor if needed, keeping tests green.
+6. Repeat from step 1 for the next behavior.
+
+**One test at a time.** Writing a batch of tests then implementing all at once defeats TDD's design benefit.
 
 #### Unit Tests (Vitest)
 

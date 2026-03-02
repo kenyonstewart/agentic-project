@@ -115,16 +115,57 @@ def load_data(path: Path) -> pd.DataFrame:
 
 ### Testing
 
-#### TDD Workflow
+#### Testing Tiers
 
-Practice TDD for data transformations, pipeline logic, validators, and utilities:
+| Change Type                                       | Testing Approach    | When                                                  |
+| ------------------------------------------------- | ------------------- | ----------------------------------------------------- |
+| Transforms, validators, pipeline logic, utilities | **Strict TDD**      | Always — write one failing test, make it pass, repeat |
+| AI/LLM pipeline steps                             | **Contract tests**  | Assert output shape/structure, not content            |
+| Config files, one-off scripts, CLI args           | **No tests needed** | Skip — no behavioral logic to verify                  |
 
-1. Write a failing test that describes the expected behavior
-2. Run it — confirm it fails for the right reason
-3. Write the minimum code to make it pass
-4. Refactor while keeping tests green
+#### Strict TDD Protocol
 
-TDD does not apply to: config files, one-off scripts, CLI argument parsing.
+For data transforms, validators, pipeline logic, and utilities:
+
+1. Write ONE failing test for the smallest next behavior.
+2. Run it. Confirm it fails and the failure message matches your intent.
+3. Write the minimum code to make that single test pass.
+4. Run all tests. Confirm everything is green.
+5. Refactor if needed, keeping tests green.
+6. Repeat from step 1 for the next behavior.
+
+**One test at a time.** Writing a batch of tests then implementing all at once defeats TDD's design benefit.
+
+#### AI/LLM Pipeline Testing
+
+AI/LLM steps produce non-deterministic output. Use **contract tests** in CI and **evals** offline.
+
+**Contract tests** — assert shape and structure, not content:
+
+```python
+def test_summarize_returns_expected_structure(recorded_llm_response):
+    """Use a recorded/mocked LLM response to test the pipeline step."""
+    result = summarize_document(llm_client=recorded_llm_response, doc=SAMPLE_DOC)
+    assert isinstance(result, SummaryOutput)
+    assert len(result.summary) > 0
+    assert len(result.key_points) >= 1
+    assert all(isinstance(kp, str) for kp in result.key_points)
+```
+
+**Evals** — measure quality over labeled datasets:
+
+```python
+@pytest.mark.eval  # NOT run in CI — run manually or in eval pipelines
+def test_summarize_quality_over_dataset():
+    """Measure summary quality against human-labeled examples."""
+    scores = []
+    for example in load_eval_dataset("summarization"):
+        result = summarize_document(llm_client=live_client, doc=example.input)
+        scores.append(score_summary(result, example.expected))
+    assert mean(scores) >= 0.8, f"Mean quality score {mean(scores):.2f} below threshold"
+```
+
+**Decision rule:** If the test would break when the LLM model is updated but the output is still correct, it's an eval, not a contract test. Keep it out of CI.
 
 #### pytest Conventions
 

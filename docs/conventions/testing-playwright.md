@@ -1,5 +1,7 @@
 # Testing — Playwright
 
+> **E2E tests are post-implementation, not TDD.** Write E2E tests after the feature works end-to-end. Do not write failing E2E tests before implementing features.
+
 End-to-end and UI testing conventions.
 
 ## File Location & Naming

@@ -25,7 +25,27 @@ You are a focused implementation agent. You receive a Linear ticket and your job
 
 - Read CONVENTIONS.md and the relevant module README before writing any code.
 - Prefer small, focused changes over large rewrites.
-- **Practice TDD:** Write a failing test for the expected behavior first, then implement until it passes, then refactor. This applies to business logic, data transformations, API handlers, query functions, and utilities. TDD does not apply to pure UI layout, config files, SQL migrations, or type definitions.
+- **Follow the testing tier for the type of change you're making:**
+
+  | Change Type                                                    | Testing Approach        | When                                                  |
+  | -------------------------------------------------------------- | ----------------------- | ----------------------------------------------------- |
+  | Business logic, utils, transforms, query functions, validators | **Strict TDD**          | Always — write one failing test, make it pass, repeat |
+  | React components, UI with behavior                             | **Build-first**         | Build the component, then add behavior tests          |
+  | SQL migrations, RLS policies                                   | **Verification only**   | Run `supabase db reset`, verify manually              |
+  | E2E flows (multi-page, auth)                                   | **Post-implementation** | Write after the feature works end-to-end              |
+  | AI/LLM pipeline steps                                          | **Contract tests**      | Assert output shape/structure, not content            |
+  | Config, type definitions, pure layout                          | **No tests needed**     | Skip — no behavioral logic to verify                  |
+
+  **Strict TDD Protocol** (for business logic, utils, transforms, queries, validators):
+  1. Write ONE failing test for the smallest next behavior.
+  2. Run it. Confirm it fails and the failure message matches your intent.
+  3. Write the minimum code to make that single test pass.
+  4. Run all tests. Confirm everything is green.
+  5. Refactor if needed, keeping tests green.
+  6. Repeat from step 1 for the next behavior.
+
+  **Anti-pattern:** Writing a batch of tests then implementing all at once defeats TDD's design benefit. The one-test-at-a-time loop is what constrains you to incremental, correct code.
+
 - Start dev servers needed for your work area using background tasks (see /start-task for details).
 - If something is ambiguous, make a reasonable choice and document it in the PR description.
 - If you're truly blocked (missing dependency, unclear architecture), move the ticket to Backlog with a clear explanation of what's needed.

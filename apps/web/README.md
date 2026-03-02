@@ -194,16 +194,35 @@ export function StatsCard({ title, value, icon, trend }: StatsCardProps) {
 
 ### Testing
 
-#### TDD Workflow
+#### Testing Tiers
 
-Practice TDD for business logic, data transformations, API handlers, and utilities:
+| Change Type                               | Testing Approach        | When                                                  |
+| ----------------------------------------- | ----------------------- | ----------------------------------------------------- |
+| Hooks, utils, query functions, transforms | **Strict TDD**          | Always — write one failing test, make it pass, repeat |
+| React components with behavior            | **Build-first**         | Build the component, then add behavior tests          |
+| E2E flows (multi-page, auth, forms)       | **Post-implementation** | Write after the feature works end-to-end              |
+| Pure layout, config, type definitions     | **No tests needed**     | Skip — no behavioral logic to verify                  |
 
-1. Write a failing test that describes the expected behavior
-2. Run it — confirm it fails for the right reason
-3. Write the minimum code to make it pass
-4. Refactor while keeping tests green
+#### Strict TDD Protocol
 
-TDD does not apply to: pure UI layout, config files, migrations, type definitions.
+For hooks, utilities, query functions, data transforms, and validators:
+
+1. Write ONE failing test for the smallest next behavior.
+2. Run it. Confirm it fails and the failure message matches your intent.
+3. Write the minimum code to make that single test pass.
+4. Run all tests. Confirm everything is green.
+5. Refactor if needed, keeping tests green.
+6. Repeat from step 1 for the next behavior.
+
+**One test at a time.** Writing a batch of tests then implementing all at once defeats TDD's design benefit.
+
+#### Build-First Component Testing
+
+For React components with interactive behavior:
+
+1. Build the component until it renders correctly.
+2. Add behavior tests using `@testing-library/react` for user interactions, conditional rendering, and callback props.
+3. Do NOT test layout, styling, or framework internals — those are covered by E2E or visual regression.
 
 #### Unit Tests (Vitest)
 
